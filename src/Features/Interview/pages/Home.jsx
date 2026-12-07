@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router'
 // we can make design from -: google stitch
 function Home() {
   
- const {loading , generateReport , reports} = useInteview()
+ const {loading , error, generateReport , reports} = useInteview()
  const [jobDescription , setJobDescription] = useState()
  const [self_description , setSelf_description] = useState()
  const [showText , setShowText] = useState("")
@@ -21,7 +21,17 @@ function Home() {
    // CHANGED: File inputs expose selected files through `files`, not `file`.
    const resumeFile = resumeInputRef.current?.files?.[0]
    if (!resumeFile) {
-     window.alert('Please upload your resume before generating the report.')
+     setShowText('Please upload your resume before generating the report.')
+     return
+   }
+   if (resumeFile.type !== 'application/pdf' || resumeFile.size > 3 * 1024 * 1024) {
+     // ADDED: Match client-side resume checks to the backend PDF and 3 MB limits.
+     setShowText(resumeFile.type !== 'application/pdf' ? 'Please choose a PDF file.' : 'The resume must be 3 MB or smaller.')
+     resumeInputRef.current.value = ''
+     return
+   }
+   if (!jobDescription?.trim() || !self_description?.trim()) {
+     setShowText('Please enter both the job description and your self description.')
      return
    }
 
@@ -51,7 +61,7 @@ if(loading){
   )
 }
   return (
-    <main className='home' style={{ flexDirection: 'column', gap: '1.5rem' }}>
+     <main className='home' style={{ flexDirection: 'column', gap: '1.5rem' }}>
         <div className="interview-input-group">
             <div className="left">
             <div className="section-heading">
@@ -73,7 +83,9 @@ if(loading){
                 </div>
                 <label className="file-label" htmlFor="resume"><span className="upload-title">Upload your resume</span><span className="upload-hint">PDF format</span></label>
                 <input ref={resumeInputRef} hidden type="file"  name="resume" id='resume' accept='.pdf ' onChange={handleFileChange}/>
-                 <p>{showText}</p>
+                 <p role={showText.startsWith('Please') ? 'alert' : undefined}>{showText}</p>
+                 {/* ADDED: Display backend, AI, and database errors inline in the existing form. */}
+                 {error && <p role="alert" style={{ color: '#ff7da5' }}>{error}</p>}
         
 
                  <div className="input-group">
@@ -81,7 +93,7 @@ if(loading){
                 <small>Highlight your experience, strengths, and goals.</small>
                 <textarea type="text" onChange={(event)=> setSelf_description(event.target.value)}  name="self_description" id='self_description' placeholder='Tell us about your background and what you bring to this role...'></textarea>
             </div>
-            <button className='button primary-button' onClick={handleGenerateReport}>Generate interview report</button>
+            <button className='button primary-button' onClick={handleGenerateReport} disabled={loading}>{loading ? 'Generating report...' : 'Generate interview report'}</button>
             </div>
         </div>
         </div>

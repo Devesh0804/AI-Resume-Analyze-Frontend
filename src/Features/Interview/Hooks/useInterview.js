@@ -3,6 +3,7 @@ import { useContext } from "react";
 import { InterviewContext } from "../interview.context";
 import { useParams } from "react-router"
 import { useEffect } from "react";
+import { useState as useErrorState } from "react";
 
 export const useInteview = () => {
     const context = useContext(InterviewContext)
@@ -17,16 +18,27 @@ export const useInteview = () => {
 
    
     const { loading, setLoading, report, setReport, reports, setReports } = context
+    // ADDED: Surface API, report, and PDF failures to the existing pages.
+    const [error, setError] = useErrorState("")
+    // ADDED: PDF endpoints return errors as Blob; decode those API messages as JSON too.
+    const getErrorMessage = async (err, fallback) => {
+        let message = err.response?.data?.message
+        if (!message && err.response?.data instanceof Blob) {
+            try { message = JSON.parse(await err.response.data.text()).message } catch { /* Keep the safe fallback below. */ }
+        }
+        return message || (err.request ? "Unable to reach the server. Check your connection and try again." : fallback)
+    }
 
     const generateReport = async({ jobDescription, self_description, resume })=>{
         setLoading(true)
+        setError("")
         try {
             const response = await generateInterviewReport({ jobDescription, self_description, resume })
             setReport(response.interviewReport)
             // CHANGED: Return the generated report so Home can navigate to its ID.
             return response.interviewReport
         } catch (error) {
-            console.log(error);    
+            setError(await getErrorMessage(error, "Could not generate the report. Please try again."))
             return null
         }finally{
             setLoading(false)
@@ -36,33 +48,36 @@ export const useInteview = () => {
   const getReportById = async (interviewId) => {
 
         setLoading(true)
+        setError("")
         let response = null
         try {
             response = await getInterviewReportById(interviewId)
+            if (!response?.interviewReport) throw new Error("This interview report could not be found.")
             setReport(response.interviewReport)
         } catch (error) {
-            console.log(error)
+            setError(await getErrorMessage(error, error.message || "Could not load this report. Please try again."))
         } finally {
             setLoading(false)
         }
-        return response.interviewReport
+        return response?.interviewReport ?? null
     }
 
     const getReports = async () => {
         setLoading(true)
+        setError("")
         let response = null
         try {
             response = await getAllInterviewReports()
           
             
-            setReports(response.interviewReports)
+            setReports(response?.interviewReports ?? [])
         } catch (error) {
-            console.log(error)
+            setError(await getErrorMessage(error, "Could not load your reports. Please refresh and try again."))
         } finally {
             setLoading(false)
         }
 
-        return response.interviewReports
+        return response?.interviewReports ?? []
     }
 
 
@@ -70,6 +85,7 @@ export const useInteview = () => {
 
     const getResumePdf = async (interview) =>{
            setLoading(true)
+           setError("")
         let response = null
         console.log(interview);
         
@@ -84,7 +100,7 @@ export const useInteview = () => {
         }
       
         catch (error) {
-            console.log(error)
+            setError(await getErrorMessage(error, "Could not create the PDF. Please try again."))
         } finally {
             setLoading(false)
         }
@@ -102,6 +118,6 @@ export const useInteview = () => {
 
 
     
-    return { loading, report, reports, generateReport, getReportById, getReports, getResumePdf  }
+    return { loading, report, reports, error, generateReport, getReportById, getReports, getResumePdf  }
 
 }

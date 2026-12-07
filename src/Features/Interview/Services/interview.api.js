@@ -3,15 +3,15 @@ import axios from "axios";
 
 const api = axios.create({
     // CHANGED: Correct the hostname so interview requests reach the local backend.
-    baseURL: "https://devesh0804-ai-resume-analyzer-backend.onrender.com/", /*http://localhost:3000 */
+    baseURL: "https://devesh0804-ai-resume-analyzer-backend.onrender.com", /*http://localhost:3000 https://devesh0804-ai-resume-analyzer-backend.onrender.com */
     withCredentials: true,
 
 })
 
 
 
+// ADDED: Let Axios reject API failures so the interview hook can display backend messages.
 export const generateInterviewReport = async ({ jobDescription, self_description, resume }) => {
-    try {
         const formData = new FormData()
         formData.append("jobDescription", jobDescription)
         formData.append("self_description", self_description)
@@ -24,51 +24,25 @@ export const generateInterviewReport = async ({ jobDescription, self_description
         })
 
         return response.data
-    } catch (error) {
-        console.log(error)
-    }
-
 }
 
 
 
 export const getInterviewReportById = async (interviewId) => {
-    try {
-     
-        
         const response = await api.get(`/api/interview/report/${interviewId}`)
-          if(response.error){
-             console.log(response.error);
-          }
-        
         return response.data
-    } catch (error) {
-        console.log(error)
-
-    }
 }
 
 export const getAllInterviewReports = async () =>{
-    try {
         const response  = await api.get(`/api/interview`) 
         return response.data
-    } catch (error) {
-         console.log(error);
-         
-    }
 }
 
 
 export const generateResumePdf = async (interviewId) =>{
-    console.log(interviewId);
-    
-    try {
-        const response = await api.post(`api/interview/resume/pdf/${interviewId}`,null,{
+        const response = await api.post(`/api/interview/resume/pdf/${interviewId}`,null,{
             responseType : "blob"
         })
 
         return response.data
-    } catch (error) {
-        console.log(error);
-    }
 }

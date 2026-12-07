@@ -10,7 +10,7 @@ import { useState } from 'react'
 function Login() {
     const navigate = useNavigate()
 
- const {loading , handleLogin} = useAuth()
+ const {loading , error, handleLogin} = useAuth()
 
 
  const [email , setEmail] = useState("")
@@ -19,8 +19,8 @@ function Login() {
 
  const handleSubmit = async(event)=>{
         event.preventDefault()
-        await handleLogin({email,password})
-        navigate('/')
+        // ADDED: Navigate only when authentication succeeds; keep server errors visible otherwise.
+        if (await handleLogin({email,password})) navigate('/')
      } 
   if(loading){
      return (
@@ -38,6 +38,7 @@ return(
         <main>
             <div className="form-container">
                 <h1>Login</h1>
+                {error && <p role="alert" style={{ color: "#e1034d" }}>{error}</p>}
                 <form action="" onSubmit={handleSubmit}>
                     <div className="input-group">
                         <label htmlFor="email">Email</label>

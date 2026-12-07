@@ -2,29 +2,21 @@ import axios from 'axios'
 
 
 const api = axios.create({
-    baseURL :"https://devesh0804-ai-resume-analyzer-backend.onrender.com", /*http://localhost:3000 */
+    baseURL :"https://devesh0804-ai-resume-analyzer-backend.onrender.com", /*http://localhost:3000  https://devesh0804-ai-resume-analyzer-backend.onrender.com*/
     withCredentials:true
 })
 
-
-
+// ADDED: Let Axios reject failed requests so auth hooks can show the API's message in the form.
 
 
 export async function register({username, email, password}) {
-    try {
-        const response = await api.post("/api/auth/register", {
-            username, email, password
-        })
-        return response.data
-    } catch (error) {
-        console.log(error)
-    }
+    const response = await api.post("/api/auth/register", { username, email, password })
+    return response.data
 }
 
 
 
 export async function login({email , password}){
-    try {
        const response = await api.post("/api/auth/login",{
         email , password
        })
@@ -32,33 +24,16 @@ export async function login({email , password}){
        
         
        return response.data
-    } catch (error) {
-         console.log(error)
-    }
 }
 
 
 export async function logout(){
-    try {
         const response = await api.get("/api/auth/logout")
         return response.data
-    } catch (error) {
-         console.log(error)
-    }
 }
 
 
 export async function getME(){
-    try {
-        
-        
         const response = await api.get("/api/auth/get-user")
-    
-        
                 return response.data
-        
-
-    } catch (error) {
-         console.log(error)
-    }
 }

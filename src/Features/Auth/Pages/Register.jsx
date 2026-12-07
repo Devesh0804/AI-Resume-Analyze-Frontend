@@ -9,12 +9,12 @@ function Register() {
     const [password , setPassword] = useState("")
     const [username , setUsername ] = useState("")
     
-    const {loading , handleRegister} = useAuth()
+    const {loading , error, handleRegister} = useAuth()
     
      const handleSubmit = async(event)=>{
         event.preventDefault()
-        await handleRegister({email , username , password})
-        navigate("/login")
+        // ADDED: Only redirect after the server confirms registration.
+        if (await handleRegister({email , username , password})) navigate("/login")
      }
      if(loading){
         return (
@@ -28,6 +28,7 @@ function Register() {
      <main>
         <div className="form-container">
             <h1>Register</h1>
+            {error && <p role="alert" style={{ color: "#e1034d" }}>{error}</p>}
             <form action="" onSubmit={handleSubmit}>
                 <div className="input-group">
                     <label htmlFor="email">Email</label>

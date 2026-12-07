@@ -13,7 +13,7 @@ function Interview() {
   const navigate = useNavigate()
 
   // CHANGED: Read the generated backend report from the existing interview context instead of sampleReport.
-  const { report: generatedReport , getResumePdf } = useInteview()
+  const { report: generatedReport , error, loading, getResumePdf } = useInteview()
   let report = generatedReport ?? {}
   // CHANGED: Keep the existing UI rendering the corresponding arrays from the backend report.
   const technicalQuestions = report.technicalQuestions ?? []
@@ -48,11 +48,13 @@ function Interview() {
 
       <div className='resumePdf'>
        
-         <button className='button primary-button' onClick={handleGenerateResumePdf}> <i className="ri-bard-fill"></i> &nbsp;Download AI Generated Resume</button>
+         <button className='button primary-button' onClick={handleGenerateResumePdf} disabled={loading}> <i className="ri-bard-fill"></i> &nbsp;{loading ? 'Preparing PDF...' : 'Download AI Generated Resume'}</button>
       </div>
       </aside>
 
       <section className="report-main" id="report-top" aria-live="polite">
+        {/* ADDED: Show report loading and export errors alongside the report content. */}
+        {error && <p role="alert" style={{ color: '#ff7da5' }}>{error}</p>}
         {activeSection === 'technical' && <section className="question-section">
           <div className="section-title"><h2>Technical Questions</h2><span className="count-badge">{technicalQuestions.length} questions</span></div>
           {technicalQuestions.length ? technicalQuestions.map((item, index) => (
