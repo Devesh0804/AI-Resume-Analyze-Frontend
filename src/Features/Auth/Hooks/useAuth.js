@@ -52,8 +52,10 @@ export const useAuth = () => {
         try {
             const data = await logout()
             setUser(null)
+            return true
         } catch (error) {
             setError(getErrorMessage(error, "Logout failed. Please try again."))
+            return false
 
         }
         finally {

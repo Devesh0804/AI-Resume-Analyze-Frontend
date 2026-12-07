@@ -3,17 +3,23 @@ import '../Style/home.scss'
 import { useInteview } from '../Hooks/useInterview'
 import { useState ,useRef } from 'react'
 import { useNavigate } from 'react-router'
+import { useAuth } from '../../Auth/Hooks/useAuth'
 
 
 // we can make design from -: google stitch
 function Home() {
   
  const {loading , error, generateReport , reports} = useInteview()
+ const {loading: authLoading, handleLogout} = useAuth()
  const [jobDescription , setJobDescription] = useState()
  const [self_description , setSelf_description] = useState()
  const [showText , setShowText] = useState("")
 
  const navigate = useNavigate()
+
+ const handleSignOut = async () => {
+   if (await handleLogout()) navigate('/login')
+ }
 
  const resumeInputRef = useRef()
 
@@ -62,6 +68,11 @@ if(loading){
 }
   return (
      <main className='home' style={{ flexDirection: 'column', gap: '1.5rem' }}>
+        <div style={{ width: 'min(100%, 1040px)', display: 'flex', justifyContent: 'flex-end' }}>
+          <button type="button" className="button primary-button" onClick={handleSignOut} disabled={authLoading}>
+            {authLoading ? 'Logging out...' : 'Logout'}
+          </button>
+        </div>
         <div className="interview-input-group">
             <div className="left">
             <div className="section-heading">
