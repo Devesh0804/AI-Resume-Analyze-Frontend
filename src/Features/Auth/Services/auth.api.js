@@ -2,7 +2,7 @@ import axios from 'axios'
 
 
 const api = axios.create({
-    baseURL :"http://localhost:3000",
+    baseURL :"https://devesh0804-ai-resume-analyzer-backend.onrender.com", /*http://localhost:3000 */
     withCredentials:true
 })
 
