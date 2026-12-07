@@ -3,7 +3,7 @@ import axios from "axios";
 
 const api = axios.create({
     // CHANGED: Correct the hostname so interview requests reach the local backend.
-    baseURL: "https://devesh0804-ai-resume-analyzer-backend.onrender.com", /*http://localhost:3000 https://devesh0804-ai-resume-analyzer-backend.onrender.com */
+    baseURL: import.meta.env.VITE_API_URL, /*http://localhost:3000 https://devesh0804-ai-resume-analyzer-backend.onrender.com */
     withCredentials: true,
 
 })
