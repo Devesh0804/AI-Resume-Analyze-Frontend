@@ -68,6 +68,7 @@ if(loading){
 }
   return (
      <main className='home' style={{ flexDirection: 'column', gap: '1.5rem' }}>
+      {error && <p role="alert" style={{ color: '#ff7da5' }}>{error}</p>}
         <div style={{ width: 'min(100%, 1040px)', display: 'flex', justifyContent: 'flex-end' }}>
           <button type="button" className="button primary-button" onClick={handleSignOut} disabled={authLoading}>
             {authLoading ? 'Logging out...' : 'Logout'}
@@ -96,7 +97,7 @@ if(loading){
                 <input ref={resumeInputRef} hidden type="file"  name="resume" id='resume' accept='.pdf ' onChange={handleFileChange}/>
                  <p role={showText.startsWith('Please') ? 'alert' : undefined}>{showText}</p>
                  {/* ADDED: Display backend, AI, and database errors inline in the existing form. */}
-                 {error && <p role="alert" style={{ color: '#ff7da5' }}>{error}</p>}
+                 
         
 
                  <div className="input-group">
